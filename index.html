@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>古诗词消消乐</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f0f8ff;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            margin: 20px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .screen {
+            padding: 30px;
+            text-align: center;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #difficulty-selection h2, #game-over h2 {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            color: #333;
+        }
+
+        .difficulty-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .difficulty-btn {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 180px;
+            max-width: 100%;
+        }
+
+        .difficulty-btn:nth-child(1) {
+            background-color: #a1de93;
+            color: #333;
+        }
+
+        .difficulty-btn:nth-child(2) {
+            background-color: #93c5fd;
+            color: #333;
+        }
+
+        .difficulty-btn:nth-child(3) {
+            background-color: #f9a8d4;
+            color: #333;
+        }
+
+        .difficulty-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 10px;
+            background-color: #f8fafc;
+            border-radius: 10px;
+        }
+
+        .score, .level, .timer {
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+
+        .score {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .level {
+            background-color: #ecfccb;
+            color: #4d7c0f;
+        }
+
+        .home-btn {
+            background-color: #cbd5e1;
+            color: #475569;
+            padding: 5px 15px;
+            border-radius: 20px;
+            border: none;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .home-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 提示按钮已删除 */
+
+        .hint-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .hint-btn:disabled {
+            background-color: #d1d5db;
+            color: #6b7280;
+            cursor: not-allowed;
+        }
+
+        .hint-count {
+            background-color: #fef3c7;
+            color: #92400e;
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+
+        .poem-hint {
+            position: absolute;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            z-index: 200;
+            max-width: 300px;
+            font-size: 0.9rem;
+        }
+
+        .poem-hint h4 {
+            margin-bottom: 10px;
+            color: #92400e;
+        }
+
+        .poem-hint p {
+            margin-bottom: 5px;
+            line-height: 1.5;
+        }
+
+        #game-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            background-color: #f8fafc;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .ball {
+            position: absolute;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            padding: 10px;
+            text-align: center;
+            font-weight: bold;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+            100% {
+                transform: translateY(0px);
+            }
+        }
+
+        .ball:hover {
+            transform: scale(1.05);
+        }
+
+        .ball.selected {
+            border: 3px solid #f97316;
+        }
+
+        #game-over p {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+
+        #restart-btn, #back-to-menu-btn {
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+        }
+
+        #restart-btn {
+            background-color: #86efac;
+            color: #166534;
+        }
+
+        #back-to-menu-btn {
+            background-color: #cbd5e1;
+            color: #475569;
+        }
+
+        #restart-btn:hover, #back-to-menu-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 2rem;
+            }
+
+            .difficulty-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .difficulty-btn {
+                width: 80%;
+            }
+
+            .game-info {
+                flex-direction: column;
+                gap: 10px;
+                align-items: center;
+            }
+
+            #game-container {
+                height: 300px;
+            }
+        }
+
+        /* 为不同难度的小球设置不同的背景颜色范围 */
+        .primary-ball {
+            background-color: rgba(161, 222, 147, 0.8);
+        }
+
+        .intermediate-ball {
+            background-color: rgba(147, 197, 253, 0.8);
+        }
+
+        .advanced-ball {
+            background-color: rgba(249, 168, 212, 0.8);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>古诗词消消乐</h1>
+            <p>按顺序选择诗词句子完成消除，巩固古诗词知识！</p>
+        </header>
+
+        <div id="difficulty-selection" class="screen">
+            <h2>选择难度</h2>
+            <div class="difficulty-buttons">
+                <button class="difficulty-btn" data-difficulty="primary">初级</button>
+                <button class="difficulty-btn" data-difficulty="intermediate">中级</button>
+                <button class="difficulty-btn" data-difficulty="advanced">高级</button>
+            </div>
+        </div>
+
+        <div id="game-screen" class="screen hidden">
+            <div class="game-info">
+                <div class="score">得分: <span id="score">0</span></div>
+                <div class="level">关卡: <span id="level">1</span></div>
+                <div class="hint-count">提示次数: <span id="hint-count">3</span></div>
+                <button id="home-btn" class="home-btn">返回首页</button>
+            </div>
+            <!-- 提示按钮已删除 -->
+            <div id="game-container">
+                <!-- 诗词小球将在这里动态生成 -->
+            </div>
+        </div>
+
+        <div id="game-over" class="screen hidden">
+            <h2>游戏结束</h2>
+            <p>最终得分: <span id="final-score">0</span></p>
+            <button id="restart-btn">再来一局</button>
+            <button id="back-to-menu-btn">返回菜单</button>
+        </div>
+    </div>
+
+    <script>
+        // 确保DOM完全加载
+        window.addEventListener('load', () => {
+            // 游戏状态变量
+        let currentDifficulty = 'primary';
+        let score = 0;
+        let level = 1;
+        let difficultyLevel = 1; // 跟踪当前难度的关卡进度
+        let timer = 60;
+        let timerInterval;
+        let selectedBalls = [];
+        let gameActive = false;
+        let usedPoems = []; // 用于跟踪已使用的诗词
+        let hintCount = 3; // 提示次数
+        let currentHintVerse = null; // 当前点击的诗词句
+            let poemsData = {
+                "primary": [],
+                "intermediate": [],
+                "advanced": []
+            };
+
+            // 从JSON文件加载诗词数据
+            fetch('all_poems.json')
+                .then(response => response.json())
+                .then(data => {
+                    // 转换数据结构以匹配游戏需求
+                    poemsData.primary = data.primary.map(poem => ({
+                        title: poem.title,
+                        author: poem.author.split('·')[1] || poem.author,
+                        dynasty: poem.author.split('·')[0] || '',
+                        verses: poem.content
+                    }));
+
+                    poemsData.intermediate = data.intermediate.map(poem => ({
+                        title: poem.title,
+                        author: poem.author.split('·')[1] || poem.author,
+                        dynasty: poem.author.split('·')[0] || '',
+                        verses: poem.content
+                    }));
+
+                    poemsData.advanced = data.advanced.map(poem => ({
+                        title: poem.title,
+                        author: poem.author.split('·')[1] || poem.author,
+                        dynasty: poem.author.split('·')[0] || '',
+                        verses: poem.content
+                    }));
+
+                    console.log('诗词数据加载成功');
+                    console.log('初级诗词数量:', poemsData.primary.length);
+                    console.log('中级诗词数量:', poemsData.intermediate.length);
+                    console.log('高级诗词数量:', poemsData.advanced.length);
+                })
+                .catch(error => {
+                    console.error('加载诗词数据失败:', error);
+                    // 如果加载失败，使用默认的示例数据
+                    poemsData = {
+                        "primary": [
+                            {
+                                "title": "静夜思",
+                                "author": "李白",
+                                "dynasty": "唐代",
+                                "verses": ["床前明月光", "疑是地上霜", "举头望明月", "低头思故乡"]
+                            },
+                            {
+                                "title": "春晓",
+                                "author": "孟浩然",
+                                "dynasty": "唐代",
+                                "verses": ["春眠不觉晓", "处处闻啼鸟", "夜来风雨声", "花落知多少"]
+                            }
+                        ],
+                        "intermediate": [
+                            {
+                                "title": "望庐山瀑布",
+                                "author": "李白",
+                                "dynasty": "唐代",
+                                "verses": ["日照香炉生紫烟", "遥看瀑布挂前川", "飞流直下三千尺", "疑是银河落九天"]
+                            }
+                        ],
+                        "advanced": [
+                            {
+                                "title": "登高",
+                                "author": "杜甫",
+                                "dynasty": "唐代",
+                                "verses": ["风急天高猿啸哀", "渚清沙白鸟飞回", "无边落木萧萧下", "不尽长江滚滚来"]
+                            }
+                        ]
+                    };
+                });
+            let currentPoems = [];
+            let currentPairs = [];
+            let totalPairs = 0;
+            let completedPairs = 0;
+
+            // DOM元素
+            const difficultySelectionScreen = document.getElementById('difficulty-selection');
+            const gameScreen = document.getElementById('game-screen');
+            const gameOverScreen = document.getElementById('game-over');
+            const difficultyButtons = document.querySelectorAll('.difficulty-btn');
+            const gameContainer = document.getElementById('game-container');
+            const scoreElement = document.getElementById('score');
+            const levelElement = document.getElementById('level');
+            const finalScoreElement = document.getElementById('final-score');
+            const restartButton = document.getElementById('restart-btn');
+            const backToMenuButton = document.getElementById('back-to-menu-btn');
+
+            console.log('游戏DOM元素加载完成');
+
+            // 初始化游戏
+            function init() {
+                console.log('开始初始化游戏');
+
+                // 检查DOM元素是否存在
+                if (!difficultySelectionScreen || !gameScreen || !gameOverScreen) {
+                    console.error('游戏DOM元素缺失');
+                    alert('游戏界面元素缺失，请刷新页面重试');
+                    return;
+                }
+
+                setupEventListeners();
+                console.log('游戏初始化完成，等待用户选择难度');
+
+                // 确保难度选择界面可见
+                difficultySelectionScreen.classList.remove('hidden');
+                gameScreen.classList.add('hidden');
+                gameOverScreen.classList.add('hidden');
+            }
+
+            // 设置事件监听器
+            function setupEventListeners() {
+                console.log('设置事件监听器');
+                // 返回首页按钮
+                const homeButton = document.getElementById('home-btn');
+                if (homeButton) {
+                    homeButton.addEventListener('click', () => {
+                        console.log('返回首页按钮被点击');
+                        showDifficultySelection();
+                    });
+                }
+                // 难度选择按钮
+                difficultyButtons.forEach(button => {
+                    console.log('为难度按钮添加点击事件:', button.textContent);
+                    button.addEventListener('click', () => {
+                        console.log('难度按钮被点击:', button.textContent);
+                        currentDifficulty = button.getAttribute('data-difficulty');
+                        startGame();
+                    });
+                });
+
+                // 重新开始按钮
+                console.log('为重新开始按钮添加点击事件');
+                restartButton.addEventListener('click', () => {
+                    console.log('重新开始按钮被点击');
+                    startGame();
+                });
+
+                // 返回菜单按钮
+                console.log('为返回菜单按钮添加点击事件');
+                backToMenuButton.addEventListener('click', () => {
+                    console.log('返回菜单按钮被点击');
+                    showDifficultySelection();
+                });
+            }
+
+            // 开始游戏
+            function startGame() {
+                console.log('开始游戏，难度级别:', currentDifficulty);
+                // 重置游戏状态
+                score = 0;
+                // 只有从主菜单开始新游戏时才重置level
+                if (difficultySelectionScreen.classList.contains('hidden')) {
+                    // 从游戏结束界面重新开始，保持当前关卡
+                    console.log('从游戏结束界面重新开始，保持当前关卡:', level);
+                } else {
+                    // 从主菜单开始新游戏，重置为第一关
+                    level = 1;
+                    console.log('从主菜单开始新游戏，重置为第一关');
+                }
+                timer = 60;
+                selectedBalls = [];
+                gameActive = true;
+                completedPairs = 0;
+                hintCount = 3; // 重置提示次数
+                document.getElementById('hint-count').textContent = hintCount;
+                // 提示按钮已删除，不再启用
+                currentHintVerse = null;
+
+                // 更新UI
+                updateScore();
+                updateLevel();
+
+                // 显示游戏屏幕
+                difficultySelectionScreen.classList.add('hidden');
+                gameOverScreen.classList.add('hidden');
+                gameScreen.classList.remove('hidden');
+                console.log('游戏屏幕已显示');
+
+                // 确保游戏屏幕可见
+                if (gameScreen.classList.contains('hidden')) {
+                    console.error('游戏屏幕仍然隐藏');
+                    alert('游戏界面未能正确显示，请刷新页面重试');
+                }
+
+                // 清空游戏容器
+                gameContainer.innerHTML = '';
+
+                // 选择诗词
+                selectPoems();
+                console.log('已选择诗词数量:', currentPoems.length);
+                console.log('生成的句子对数量:', currentPairs.length);
+
+                if (currentPairs.length === 0) {
+                    console.error('没有生成句子对，请检查诗词数据');
+                    alert('未能生成游戏内容，请刷新页面重试');
+                    return;
+                }
+
+                // 生成小球
+                generateBalls();
+                console.log('已生成小球数量:', gameContainer.children.length);
+
+                // 取消计时器
+                // startTimer();
+            }
+
+            // 选择诗词
+            function selectPoems() {
+                console.log('------------------- 选择诗词 -------------------');
+                currentPoems = [];
+                currentPairs = [];
+                console.log('已重置currentPoems和currentPairs数组');
+
+                console.log('开始选择诗词，难度级别:', currentDifficulty);
+                let allPoems = [];
+                
+                // 根据难度级别选择不同范围的诗词
+                if (currentDifficulty === 'primary') {
+                    allPoems = [...poemsData.primary];
+                } else if (currentDifficulty === 'intermediate') {
+                    allPoems = [...poemsData.primary, ...poemsData.intermediate];
+                } else if (currentDifficulty === 'advanced') {
+                    allPoems = [...poemsData.primary, ...poemsData.intermediate, ...poemsData.advanced];
+                }
+                
+                console.log('所有诗词数量:', allPoems.length);
+                let numPoems = getNumPoemsForDifficulty(currentDifficulty);
+                console.log('需要选择的诗词数量:', numPoems);
+                console.log('numPoems类型:', typeof numPoems);
+
+                // 优先选择之前未使用过的诗词
+                let availablePoems = allPoems.filter(poem => !usedPoems.includes(poem.title));
+                console.log('可用诗词数量:', availablePoems.length);
+
+                // 如果没有足够的未使用诗词，则使用所有诗词
+                if (availablePoems.length < numPoems) {
+                    availablePoems = allPoems;
+                    usedPoems = []; // 重置已使用诗词列表
+                    console.log('已使用所有诗词，重置列表，新的可用诗词数量:', availablePoems.length);
+                }
+
+                // 随机选择诗词
+                while (currentPoems.length < numPoems && availablePoems.length > 0) {
+                    const randomIndex = Math.floor(Math.random() * availablePoems.length);
+                    const selectedPoem = availablePoems[randomIndex];
+                    console.log('选中诗词:', selectedPoem.title, '作者:', selectedPoem.author);
+
+                    // 确保诗词有足够的句子来形成配对
+                    if (selectedPoem.verses.length >= 2) {
+                        currentPoems.push(selectedPoem);
+                        usedPoems.push(selectedPoem.title); // 标记为已使用
+                        console.log('已添加诗词，当前数量:', currentPoems.length);
+
+                        // 为这首诗创建连续句子对
+                        for (let i = 0; i < selectedPoem.verses.length - 1; i++) {
+                            currentPairs.push({
+                                first: selectedPoem.verses[i],
+                                second: selectedPoem.verses[i + 1],
+                                poemTitle: selectedPoem.title,
+                                poemAuthor: selectedPoem.author
+                            });
+                            console.log('添加句子对:', selectedPoem.verses[i], '->', selectedPoem.verses[i + 1]);
+                        }
+                    } else {
+                        console.log('诗词句子不足，跳过:', selectedPoem.title);
+                    }
+
+                    // 从可用诗词中移除已选诗词
+                    availablePoems.splice(randomIndex, 1);
+                }
+
+                totalPairs = currentPairs.length;
+                console.log('最终选择的诗词数量:', currentPoems.length);
+                console.log('生成的句子对总数:', totalPairs);
+                console.log('------------------- 选择诗词结束 -------------------');
+            }
+
+            // 根据难度获取诗词数量
+            function getNumPoemsForDifficulty(difficulty) {
+                switch (difficulty) {
+                    case 'primary':
+                        return 3;
+                    case 'intermediate':
+                        return 5;
+                    case 'advanced':
+                        return 7;
+                    default:
+                        return 3;
+                }
+            }
+
+            // 生成小球
+            function generateBalls() {
+                // 创建所有句子的数组
+                let allVerses = [];
+                currentPoems.forEach(poem => {
+                    poem.verses.forEach(verse => {
+                        allVerses.push(verse);
+                    });
+                });
+
+                console.log('所有句子数量:', allVerses.length);
+
+                // 随机排序
+                allVerses.sort(() => Math.random() - 0.5);
+
+                // 小球尺寸根据难度调整
+                let ballSize = getBallSizeForDifficulty(currentDifficulty);
+                console.log('小球尺寸:', ballSize);
+
+                // 确保游戏容器有尺寸
+                if (gameContainer.offsetWidth === 0 || gameContainer.offsetHeight === 0) {
+                    console.error('游戏容器尺寸为0，使用默认尺寸');
+                    // 设置默认尺寸
+                    gameContainer.style.width = '800px';
+                    gameContainer.style.height = '600px';
+                }
+
+                // 生成小球
+                allVerses.forEach(verse => {
+                    const ball = document.createElement('div');
+                    ball.classList.add('ball');
+                    ball.classList.add(`${currentDifficulty}-ball`);
+                    ball.textContent = verse;
+                    ball.style.width = `${ballSize}px`;
+                    ball.style.height = `${ballSize}px`;
+                    ball.style.fontSize = `${ballSize / 6}px`;
+                    console.log('生成小球，内容:', verse);
+
+                    // 随机位置
+                    const maxX = gameContainer.offsetWidth - ballSize;
+                    const maxY = gameContainer.offsetHeight - ballSize;
+                    console.log('游戏容器尺寸:', gameContainer.offsetWidth, 'x', gameContainer.offsetHeight);
+                    console.log('最大坐标:', maxX, maxY);
+
+                    // 确保maxX和maxY为正数
+                    const safeMaxX = Math.max(100, maxX);
+                    const safeMaxY = Math.max(100, maxY);
+                    console.log('安全最大坐标:', safeMaxX, safeMaxY);
+
+                    const x = Math.floor(Math.random() * safeMaxX);
+                    const y = Math.floor(Math.random() * safeMaxY);
+                    console.log('小球位置:', x, y);
+
+                    ball.style.left = `${x}px`;
+                    ball.style.top = `${y}px`;
+
+                    // 随机动画延迟
+                    const delay = Math.random() * 2;
+                    ball.style.animationDelay = `${delay}s`;
+
+                    // 添加点击事件
+                    ball.addEventListener('click', () => handleBallClick(ball));
+                    console.log('已添加点击事件');
+
+                    gameContainer.appendChild(ball);
+                });
+
+                console.log('已生成小球数量:', gameContainer.children.length);
+
+                // 验证小球是否成功添加
+                if (gameContainer.children.length === 0) {
+                    console.error('未能生成小球，请检查诗词数据');
+                    alert('未能生成游戏元素，请刷新页面重试');
+                } else {
+                    console.log('小球生成成功，游戏可以开始');
+                }
+            }
+
+            // 根据难度获取小球尺寸
+            function getBallSizeForDifficulty(difficulty) {
+                switch (difficulty) {
+                    case 'primary':
+                        return 120;
+                    case 'intermediate':
+                        return 100;
+                    case 'advanced':
+                        return 80;
+                    default:
+                        return 120;
+                }
+            }
+
+            // 处理小球点击
+            function handleBallClick(ball) {
+                if (!gameActive) {
+                    console.log('游戏未激活，无法点击小球');
+                    return;
+                }
+
+                // 记录当前点击的诗词句，用于提示功能
+                currentHintVerse = ball.textContent;
+                console.log('点击小球:', currentHintVerse);
+                // 如果已经选中了两个小球，重置选择
+                if (selectedBalls.length === 2) {
+                    console.log('已选中两个小球，重置选择');
+                    selectedBalls.forEach(b => b.classList.remove('selected'));
+                    selectedBalls = [];
+                }
+
+                // 添加选中状态
+                ball.classList.add('selected');
+                selectedBalls.push(ball);
+                console.log('当前选中的小球数量:', selectedBalls.length);
+
+                // 如果选中了两个小球，检查是否匹配
+                if (selectedBalls.length === 2) {
+                    checkMatch();
+                }
+            }
+
+            // 检查是否匹配
+            function checkMatch() {
+                const firstVerse = selectedBalls[0].textContent;
+                const secondVerse = selectedBalls[1].textContent;
+                console.log('检查匹配:', firstVerse, '和', secondVerse);
+
+                // 查找是否有匹配的连续句子对（支持正序和逆序）
+                const matchedPair = currentPairs.find(pair => 
+                    (pair.first === firstVerse && pair.second === secondVerse) || 
+                    (pair.first === secondVerse && pair.second === firstVerse)
+                );
+
+                // 自我审查：验证找到的配对确实是同一首诗的连续上下句
+                if (matchedPair) {
+                    const poemIndex = currentPoems.findIndex(p => p.title === matchedPair.poemTitle);
+                    if (poemIndex !== -1) {
+                        const poem = currentPoems[poemIndex];
+                        const firstIndex = poem.verses.indexOf(matchedPair.first);
+                        const secondIndex = poem.verses.indexOf(matchedPair.second);
+                        // 确保是连续的上下句
+                        if (Math.abs(firstIndex - secondIndex) !== 1) {
+                            console.warn('检测到非连续句子对，已过滤:', matchedPair);
+                            matchedPair = null;
+                        }
+                    } else {
+                        console.warn('未找到对应诗词，已过滤:', matchedPair);
+                        matchedPair = null;
+                    }
+                }
+
+                if (matchedPair) {
+                    console.log('匹配成功!');
+                    // 匹配成功
+                    score += 100;
+                    completedPairs++;
+                    updateScore();
+                    console.log('当前得分:', score, '已完成配对:', completedPairs, '/', totalPairs);
+
+                    // 移除小球
+                    selectedBalls.forEach(ball => {
+                        ball.style.transition = 'all 0.5s ease';
+                        ball.style.opacity = '0';
+                        ball.style.transform = 'scale(0)';
+
+                        setTimeout(() => {
+                            if (ball.parentNode === gameContainer) {
+                                gameContainer.removeChild(ball);
+                            }
+                        }, 500);
+                    });
+
+                    selectedBalls = [];
+
+                    // 立即检查是否完成所有配对或升级，不使用延迟
+                    setTimeout(() => {
+                        checkLevelCompletion();
+                    }, 600); // 稍微延迟，确保小球动画完成
+                } else {
+                    console.log('匹配失败!');
+                    // 匹配失败
+                    score -= 20;
+                    if (score < 0) score = 0;
+                    updateScore();
+                    console.log('当前得分:', score);
+
+                    // 取消选中状态
+                    setTimeout(() => {
+                        selectedBalls.forEach(b => b.classList.remove('selected'));
+                        selectedBalls = [];
+                    }, 500);
+                }
+            }
+
+            // 检查关卡完成
+            function checkLevelCompletion() {
+                // 调试日志
+                console.log('------------------- 检查关卡完成 -------------------');
+                console.log('检查关卡完成:', completedPairs, '/', totalPairs);
+                console.log('completedPairs类型:', typeof completedPairs);
+                console.log('totalPairs类型:', typeof totalPairs);
+                
+                // 所有配对都已完成
+                if (completedPairs >= totalPairs) {
+                    console.log('✅ 关卡完成条件满足！准备进入下一关');
+                      
+                    // 先保存当前状态，以便调试
+                    const currentLevel = level;
+                    const currentDifficultyLevel = difficultyLevel;
+                    console.log('当前关卡状态 - 关卡:', currentLevel, '难度关卡:', currentDifficultyLevel);
+
+                    // 先确保状态正确重置
+                    completedPairs = 0;
+                    selectedBalls = [];
+                    console.log('已重置游戏状态 - completedPairs:', completedPairs, 'selectedBalls:', selectedBalls.length);
+
+                    // 更新关卡计数
+                    difficultyLevel++;
+                    level++;
+                    updateLevel();
+                    console.log('已更新关卡为:', level, '难度关卡:', difficultyLevel);
+
+                    // 检查当前难度是否已完成20关
+                    if (difficultyLevel > 20) {
+                        // 根据当前难度显示不同的通关提示
+                        let difficultyName = '';
+                        switch(currentDifficulty) {
+                            case 'primary':
+                                difficultyName = '初级';
+                                break;
+                            case 'intermediate':
+                                difficultyName = '中级';
+                                break;
+                            case 'advanced':
+                                difficultyName = '高级';
+                                break;
+                            default:
+                                difficultyName = '默认';
+                        }
+
+                        console.log('完成所有难度关卡，显示通关提示:', difficultyName);
+                        endGame();
+                        return;
+                    }
+
+                    // 标记是否需要升级难度
+                    let needUpdateDifficulty = false;
+                    let newDifficulty = currentDifficulty;
+
+                    // 根据关卡调整难度
+                    if (level % 3 === 0 && currentDifficulty === 'primary') {
+                        newDifficulty = 'intermediate';
+                        needUpdateDifficulty = true;
+                        console.log('满足初级升中级条件，准备升级');
+                    } else if (level % 5 === 0 && currentDifficulty === 'intermediate') {
+                        newDifficulty = 'advanced';
+                        needUpdateDifficulty = true;
+                        console.log('满足中级升高级条件，准备升级');
+                    }
+
+                    // 如果需要升级难度
+                    if (needUpdateDifficulty) {
+                        currentDifficulty = newDifficulty;
+                        console.log(`恭喜！你已升级到${currentDifficulty === 'intermediate' ? '中级' : '高级'}难度！`);
+                        difficultyLevel = 1; // 重置当前难度关卡计数
+                        console.log('已升级难度:', currentDifficulty, '重置难度关卡计数为:', difficultyLevel);
+                    }
+
+                    // 确保游戏状态正确
+                    console.log('准备加载下一关 - 最终状态: 关卡:', level, '难度:', currentDifficulty, '难度关卡:', difficultyLevel);
+
+                    // 确保loadNextLevel函数存在
+                    console.log('检查loadNextLevel函数是否存在:', typeof loadNextLevel === 'function');
+                    if (typeof loadNextLevel !== 'function') {
+                        console.error('❌ loadNextLevel函数不存在！');
+                        return;
+                    }
+
+                    // 确保关卡更新完成后再加载下一关
+                    console.log('等待关卡更新完成...');
+                    setTimeout(() => {
+                        console.log('调用loadNextLevel()函数');
+                        loadNextLevel();
+                    }, 300); // 短暂延迟，确保DOM更新完成
+                } else if (gameContainer.children.length === 0) {
+                    // 如果游戏容器中没有小球，但配对未完成，可能是诗词数量异常
+                    console.error('游戏容器为空但配对未完成，重新生成关卡');
+                    setTimeout(loadNextLevel, 1000);
+                } else {
+                    console.log('❌ 关卡未完成，还需完成', totalPairs - completedPairs, '对');
+                }
+                console.log('------------------- 检查关卡完成结束 -------------------');
+            }
+
+            // 加载下一关
+            function loadNextLevel() {
+                console.log('------------------- 加载下一关 -------------------');
+                console.log('开始加载下一关...');
+                console.log('关卡:', level, '难度:', currentDifficulty);
+
+                // 清空游戏容器
+                gameContainer.innerHTML = '';
+                console.log('已清空游戏容器');
+
+                // 选择新的诗词
+                console.log('调用selectPoems()函数');
+                selectPoems();
+                console.log('当前诗词对数:', currentPairs.length);
+
+                if (currentPairs.length === 0) {
+                    console.error('没有生成句子对，请检查诗词数据');
+                    return;
+                }
+
+                // 生成新的小球
+                console.log('调用generateBalls()函数');
+                generateBalls();
+                console.log('已生成新的小球，数量:', gameContainer.children.length);
+
+                // 重新开始计时
+                console.log('调用startTimer()函数');
+                startTimer();
+                console.log('------------------- 加载下一关结束 -------------------');
+            }
+
+            // 计时器功能已取消
+            function startTimer() {
+                // 空函数，不执行任何操作
+            }
+
+            // 更新得分
+            function updateScore() {
+                scoreElement.textContent = score;
+            }
+
+            // 更新等级
+            function updateLevel() {
+                console.log('更新关卡显示为:', level);
+                if (levelElement) {
+                    // 强制UI更新
+                    levelElement.textContent = '';
+                    // 使用requestAnimationFrame确保DOM更新
+                    requestAnimationFrame(() => {
+                        levelElement.textContent = level;
+                        console.log('关卡显示已更新:', levelElement.textContent);
+                    });
+                } else {
+                    console.error('levelElement未找到');
+                }
+            }
+
+            // 更新计时器函数已移除，因为不再需要计时器
+            function updateTimer() {
+                // 空函数
+            }
+
+            // 结束游戏
+            function endGame() {
+                gameActive = false;
+                clearInterval(timerInterval);
+
+                // 显示游戏结束屏幕
+                gameScreen.classList.add('hidden');
+                gameOverScreen.classList.remove('hidden');
+                finalScoreElement.textContent = score;
+            }
+
+            // 显示难度选择
+            function showDifficultySelection() {
+                gameOverScreen.classList.add('hidden');
+                gameScreen.classList.add('hidden');
+                difficultySelectionScreen.classList.remove('hidden');
+            }
+
+            // 初始化游戏
+            init();
+
+            // 提示按钮已删除，相关事件监听代码已移除
+
+            // 显示诗词提示
+            function showPoemHint() {
+                if (hintCount <= 0 || !currentHintVerse || !gameActive) {
+                    return;
+                }
+
+                // 查找包含当前诗句的诗词
+                let foundPoem = null;
+                let foundVerseIndex = -1;
+
+                for (const poem of currentPoems) {
+                    const index = poem.verses.indexOf(currentHintVerse);
+                    if (index !== -1) {
+                        foundPoem = poem;
+                        foundVerseIndex = index;
+                        break;
+                    }
+                }
+
+                if (foundPoem) {
+                    // 减少提示次数
+                    hintCount--;
+                    document.getElementById('hint-count').textContent = hintCount;
+
+                    // 提示按钮已删除，不再禁用
+
+                    // 创建提示元素
+                    const hintElement = document.createElement('div');
+                    hintElement.classList.add('poem-hint');
+
+                    // 设置提示内容
+                    hintElement.innerHTML = `
+                        <h4>${foundPoem.title}</h4>
+                        <p>作者: ${foundPoem.author} (${foundPoem.dynasty})</p>
+                        <p>全文:</p>
+                        <p>${foundPoem.verses.join('<br>')}</p>
+                    `;
+
+                    // 设置提示位置（基于鼠标点击位置）
+                    const gameContainerRect = gameContainer.getBoundingClientRect();
+                    hintElement.style.left = `${gameContainerRect.width - 320}px`;
+                    hintElement.style.top = `${50}px`;
+
+                    // 添加到游戏容器
+                    gameContainer.appendChild(hintElement);
+
+                    // 3秒后移除提示
+                    setTimeout(() => {
+                        if (hintElement.parentNode === gameContainer) {
+                            gameContainer.removeChild(hintElement);
+                        }
+                    }, 3000);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+.poem-hint {
+    position: absolute;
+    background-color: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    z-index: 200;
+    max-width: 320px;
+    font-size: 1rem;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+  }
+
+  /* 提示按钮已移除，使用自动提示和键盘快捷键 */
+  .hint-btn {
+    display: none !important;
+  }
